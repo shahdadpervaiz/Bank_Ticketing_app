@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ticket Management - Bank Admin</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="app-layout">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">IT Service Desk</div>
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="tickets.html?action=create">Create Ticket</a></li>
+                <li><a href="tickets.html?action=my">My Tickets</a></li>
+                <li class="admin-only"><a href="admin_tickets.html" class="active">Ticket Management</a></li>
+                <li class="admin-only"><a href="admin_users.html">User Management</a></li>
+                <li><a href="#" onclick="logout()">Logout</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="top-header">
+                <div class="header-title"><h3>Ticket Management (Admin)</h3></div>
+                <div class="user-info">
+                    <span id="logged-in-user-name">Loading...</span> 
+                    (<span id="logged-in-user-role"></span>)
+                </div>
+            </div>
+
+            <div class="content-wrapper">
+                <div class="card-table" style="margin-bottom: 20px; padding: 15px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                    <input type="text" id="admin-search" class="search-bar" placeholder="Search ID, Title, Dept...">
+                    <select id="admin-filter-status" class="search-bar">
+                        <option value="">All Statuses</option>
+                        <option value="Open">Open</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Resolved">Resolved</option>
+                        <option value="Closed">Closed</option>
+                    </select>
+                    <select id="admin-filter-priority" class="search-bar">
+                        <option value="">All Priorities</option>
+                        <option value="Low">Low</option>
+                        <option value="Medium">Medium</option>
+                        <option value="High">High</option>
+                        <option value="Critical">Critical</option>
+                    </select>
+                </div>
+
+                <div class="card-table">
+                    <div class="table-responsive">
+                        <table id="admin-tickets-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Title</th>
+                                    <th>Dept</th>
+                                    <th>Assigned</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                    <th>Updated At</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div style="padding:15px; display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border-color);">
+                        <button class="btn btn-secondary btn-small" id="prev-page" onclick="changePage(-1)">Previous</button>
+                        <span style="font-size:14px;" id="page-info">Page 1</span>
+                        <button class="btn btn-secondary btn-small" id="next-page" onclick="changePage(1)">Next</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Manage Ticket Modal -->
+    <div class="modal-overlay" id="manageTicketModal">
+        <div class="modal" style="max-width: 800px;">
+            <div class="modal-header">
+                <h3>Manage Ticket: <span id="mt-id"></span></h3>
+                <button class="close-modal" onclick="closeManageModal()">&times;</button>
+            </div>
+            <div class="modal-body" style="display:flex; gap:20px;">
+                <!-- Left Column -->
+                <div style="flex:1;">
+                    <h4 id="mt-title" style="margin-bottom:10px;"></h4>
+                    <p style="color:var(--text-muted); font-size:12px; margin-bottom:5px;">DESCRIPTION</p>
+                    <div id="mt-desc" style="background:#f9fafb; padding:15px; border-radius:4px; font-size:14px; margin-bottom:20px; min-height:100px; white-space:pre-wrap;"></div>
+                    
+                    <p style="color:var(--text-muted); font-size:12px; margin-bottom:5px;">HISTORY / UPDATES</p>
+                    <div id="mt-comments" style="max-height: 200px; overflow-y:auto; padding:10px; background:#f9fafb; border-radius:4px; margin-bottom:15px;"></div>
+                    
+                    <textarea id="mt-new-comment" rows="2" style="width:100%; padding:10px; border:1px solid var(--border-color); border-radius:4px;" placeholder="Add an official update comment..."></textarea>
+                    <button class="btn btn-primary btn-small" style="margin-top:10px;" onclick="addAdminComment()">Post Update</button>
+                </div>
+                
+                <!-- Right Column (Controls) -->
+                <div style="flex:0.6; background:#f9fafb; padding:15px; border-radius:4px;">
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="mt-status">
+                            <option value="Open">Open</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Resolved">Resolved</option>
+                            <option value="Closed">Closed</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Priority</label>
+                        <select id="mt-priority">
+                            <option value="Low">Low</option>
+                            <option value="Medium">Medium</option>
+                            <option value="High">High</option>
+                            <option value="Critical">Critical</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Assign To</label>
+                        <select id="mt-assignee">
+                            <!-- Populated with Admins/Users -->
+                        </select>
+                    </div>
+                    <p style="color:var(--text-muted); font-size:12px; margin-top:20px;">Created By</p>
+                    <p id="mt-createdby" style="font-size:14px; font-weight:bold; margin-bottom:10px;"></p>
+                    <p style="color:var(--text-muted); font-size:12px;">Department</p>
+                    <p id="mt-dept" style="font-size:14px; font-weight:bold; margin-bottom:20px;"></p>
+
+                    <button class="btn btn-primary" onclick="saveAdminTicketChanges()" style="width:100%;">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>

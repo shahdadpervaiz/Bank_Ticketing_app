@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management - Bank Admin</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="app-layout">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">IT Service Desk</div>
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="tickets.html?action=create">Create Ticket</a></li>
+                <li><a href="tickets.html?action=my">My Tickets</a></li>
+                <li class="admin-only"><a href="admin_tickets.html">Ticket Management</a></li>
+                <li class="admin-only"><a href="admin_users.html" class="active">User Management</a></li>
+                <li><a href="#" onclick="logout()">Logout</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="top-header">
+                <div class="header-title"><h3>User Management (Admin)</h3></div>
+                <div class="user-info">
+                    <span id="logged-in-user-name">Loading...</span> 
+                    (<span id="logged-in-user-role"></span>)
+                </div>
+            </div>
+
+            <div class="content-wrapper">
+                <div class="page-header">
+                    <h2>Bank Employees & IT Staff</h2>
+                    <button class="btn btn-primary" style="width:auto;" onclick="openUserModal('create')">+ Add New User</button>
+                </div>
+
+                <div class="card-table">
+                    <div class="table-responsive">
+                        <table id="admin-users-table">
+                            <thead>
+                                <tr>
+                                    <th>User ID</th>
+                                    <th>Full Name</th>
+                                    <th>Department</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Modal -->
+    <div class="modal-overlay" id="userModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="um-title">Add New User</h3>
+                <button class="close-modal" onclick="closeUserModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="userForm">
+                    <input type="hidden" id="um-id">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="um-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" id="um-email" required>
+                    </div>
+                    <div style="display:flex; gap:15px; margin-bottom:20px;">
+                        <div style="flex:1;">
+                            <label style="display:block; margin-bottom:8px; font-weight:500;">Phone</label>
+                            <input type="text" id="um-phone" style="width:100%; padding:10px 15px; border:1px solid var(--border-color); border-radius:4px;" required>
+                        </div>
+                        <div style="flex:1;">
+                            <label style="display:block; margin-bottom:8px; font-weight:500;">Department</label>
+                            <input type="text" id="um-dept" style="width:100%; padding:10px 15px; border:1px solid var(--border-color); border-radius:4px;" required>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:15px; margin-bottom:20px;">
+                        <div style="flex:1;">
+                            <label style="display:block; margin-bottom:8px; font-weight:500;">Role</label>
+                            <select id="um-role" style="width:100%; padding:10px 15px; border:1px solid var(--border-color); border-radius:4px;">
+                                <option value="User">User (Employee)</option>
+                                <option value="Admin">Admin (IT Staff)</option>
+                            </select>
+                        </div>
+                        <div style="flex:1;">
+                            <label style="display:block; margin-bottom:8px; font-weight:500;">Status</label>
+                            <select id="um-status" style="width:100%; padding:10px 15px; border:1px solid var(--border-color); border-radius:4px;">
+                                <option value="Active">Active</option>
+                                <option value="Inactive">Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="text" id="um-password" required placeholder="Set password for user">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary btn-small" onclick="closeUserModal()">Cancel</button>
+                <button class="btn btn-primary btn-small" onclick="saveUser()">Save User</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Includes admin specific Logic -->
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>

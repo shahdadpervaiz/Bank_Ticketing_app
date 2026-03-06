@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Tickets - Bank Ticketing System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="app-layout">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">IT Service Desk</div>
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="#" onclick="openCreateModal()" id="nav-create-ticket">Create Ticket</a></li>
+                <li><a href="tickets.html?action=my" class="active">My Tickets</a></li>
+                <li class="admin-only"><a href="admin_tickets.html">Ticket Management</a></li>
+                <li class="admin-only"><a href="admin_users.html">User Management</a></li>
+                <li><a href="#" onclick="logout()">Logout</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="top-header">
+                <div class="header-title"><h3>My Tickets</h3></div>
+                <div class="user-info">
+                    <span id="logged-in-user-name">Loading...</span> 
+                    (<span id="logged-in-user-role"></span>)
+                </div>
+            </div>
+
+            <div class="content-wrapper">
+                <div class="page-header">
+                    <h2>Requests & Issues</h2>
+                    <button class="btn btn-primary" style="width:auto;" onclick="openCreateModal()">+ Create New Ticket</button>
+                </div>
+
+                <!-- Filters -->
+                <div class="card-table" style="margin-bottom: 20px; padding: 15px;">
+                    <input type="text" id="search-input" class="search-bar" placeholder="Search by ID or Title...">
+                     <select id="status-filter" class="search-bar" style="margin-left:10px; width:150px;">
+                        <option value="">All Statuses</option>
+                        <option value="Open">Open</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Resolved">Resolved</option>
+                        <option value="Closed">Closed</option>
+                    </select>
+                </div>
+
+                <div class="card-table">
+                    <div class="table-responsive">
+                        <table id="tickets-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Title</th>
+                                    <th>Category</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                    <th>Updated</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Ticket Modal -->
+    <div class="modal-overlay" id="createTicketModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Submit a Support Ticket</h3>
+                <button class="close-modal" onclick="closeCreateModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="createTicketForm">
+                    <div class="form-group">
+                        <label>Title</label>
+                        <input type="text" id="t-title" required placeholder="Brief description of the issue">
+                    </div>
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="t-category" required>
+                            <option value="ATM Issue">ATM Issue</option>
+                            <option value="Card Transaction Issue">Card Transaction Issue</option>
+                            <option value="Internet Banking">Internet Banking</option>
+                            <option value="Mobile Banking">Mobile Banking</option>
+                            <option value="System Access Request">System Access Request</option>
+                            <option value="Network Issue">Network Issue</option>
+                            <option value="Hardware Issue">Hardware Issue</option>
+                            <option value="Fraud Alert">Fraud Alert</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Priority</label>
+                        <select id="t-priority" required>
+                            <option value="Low">Low</option>
+                            <option value="Medium">Medium</option>
+                            <option value="High">High</option>
+                            <option value="Critical">Critical</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="t-desc" rows="4" required placeholder="Detailed information about the problem..."></textarea>
+                    </div>
+                    <!-- Simulating Attachment -->
+                    <div class="form-group">
+                        <label>Attachment (Optional)</label>
+                        <input type="file" id="t-file">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary btn-small" onclick="closeCreateModal()">Cancel</button>
+                <button class="btn btn-primary btn-small" onclick="submitTicket()">Submit Ticket</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ticket Details Modal (View Only for User) -->
+    <div class="modal-overlay" id="viewTicketModal">
+        <div class="modal" style="max-width: 800px;">
+            <div class="modal-header">
+                <h3 id="v-title">Ticket Details</h3>
+                <button class="close-modal" onclick="closeViewModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="display:flex; justify-content:space-between; margin-bottom:20px; padding-bottom:15px; border-bottom:1px solid #eee;">
+                    <div>
+                        <p style="color:var(--text-muted); font-size:12px;">TICKET ID</p>
+                        <h4 id="v-id"></h4>
+                    </div>
+                    <div>
+                        <p style="color:var(--text-muted); font-size:12px;">STATUS</p>
+                        <div id="v-status"></div>
+                    </div>
+                    <div>
+                        <p style="color:var(--text-muted); font-size:12px;">PRIORITY</p>
+                        <h4 id="v-priority"></h4>
+                    </div>
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <p style="color:var(--text-muted); font-size:12px; margin-bottom:5px;">DESCRIPTION</p>
+                    <p id="v-desc" style="background:#f9fafb; padding:15px; border-radius:4px; font-size:14px; white-space: pre-wrap;"></p>
+                </div>
+
+                <!-- Comments Section -->
+                <div style="margin-top:20px;">
+                    <h4>Updates & Comments</h4>
+                    <div id="v-comments" style="margin-top:10px; max-height: 200px; overflow-y:auto; padding:10px; background:#f9fafb; border-radius:4px;">
+                        <!-- Generated by JS -->
+                    </div>
+                </div>
+                <div style="margin-top:15px;" id="add-comment-section">
+                    <textarea id="new-comment" rows="2" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:4px;" placeholder="Add a comment or follow-up..."></textarea>
+                    <button class="btn btn-primary btn-small" style="margin-top:10px;" onclick="addComment()">Add Comment</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/tickets.js"></script>
+</body>
+</html>
