@@ -1,21 +1,22 @@
 :root {
-    --primary-color: #0d2b56;     /* Bank dark blue */
-    --secondary-color: #f1f3f6;   /* Light grey background */
-    --accent-color: #1e88e5;      /* Accent blue */
-    --text-main: #333333;
-    --text-muted: #666666;
+    --primary-color: #00488f;     /* UBL Dark Blue */
+    --secondary-color: #f5f7fa;   /* Light background */
+    --accent-color: #00a0df;      /* UBL Bright Blue/Cyan */
+    --brand-orange: #f47920;      /* UBL Orange Accent */
+    --text-main: #2b2b2b;
+    --text-muted: #6e6e6e;
     --white: #ffffff;
-    --danger: #e53935;
-    --success: #43a047;
-    --warning: #fbc02d;
-    --border-color: #e0e0e0;
+    --danger: #eb5757;
+    --success: #27ae60;
+    --warning: #f2c94c;
+    --border-color: #eaeaea;
 }
 
 * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 body {
@@ -78,10 +79,11 @@ button { cursor: pointer; border: none; outline: none; transition: 0.3s; }
     font-size: 16px;
     border-radius: 4px;
 }
-.btn:hover { background-color: #1565c0; }
+.btn:hover { background-color: #008fc7; }
 
 .btn-small { padding: 6px 12px; font-size: 12px; width: auto; display: inline-block; }
 .btn-primary { background: var(--accent-color); color: var(--white); }
+.btn-primary:hover { background: var(--primary-color); }
 .btn-danger { background: var(--danger); color: var(--white); }
 .btn-success { background: var(--success); color: var(--white); }
 .btn-secondary { background: var(--text-muted); color: var(--white); }
@@ -120,7 +122,7 @@ button { cursor: pointer; border: none; outline: none; transition: 0.3s; }
 }
 .sidebar-menu li a:hover, .sidebar-menu li a.active {
     background-color: rgba(255,255,255,0.05);
-    border-left: 4px solid var(--accent-color);
+    border-left: 4px solid var(--brand-orange);
 }
 .sidebar-footer { padding: 20px; border-top: 1px solid rgba(255,255,255,0.1); }
 
